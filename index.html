@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistem Penggajian BUMDES</title>
+  
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Roboto+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { 
+            sans: ['Inter', 'sans-serif'],
+            mono: ['"Roboto Mono"', 'monospace']
+          },
+          colors: { 
+            brand: { 50: '#eff6ff', 100: '#dbeafe', 500: '#3b82f6', 600: '#2563eb', 800: '#1e40af', 900: '#1e3a8a' },
+            slipyellow: '#fef08a'
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    
+    .hidden { display: none !important; }
+    .fade-in { animation: fadeIn 0.3s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    
+    .slip-table { width: 100%; border-collapse: collapse; border: 1px solid #cbd5e1; font-size: 0.875rem; }
+    .slip-table th, .slip-table td { border: 1px solid #cbd5e1; padding: 8px 14px; }
+    .slip-table th { background-color: #fef08a; color: #1f2937; font-weight: 700; text-align: left; }
+    
+    .angka { text-align: right; font-family: 'Roboto Mono', monospace; font-size: 1.05em; font-weight: 500; letter-spacing: -0.5px; }
+    .angka-bold { text-align: right; font-family: 'Roboto Mono', monospace; font-size: 1.1em; font-weight: 700; letter-spacing: -0.5px; color: #111827; }
+    .angka-input { font-family: 'Roboto Mono', monospace; font-weight: 600; font-size: 1.05rem; }
+    
+    .custom-select { 
+      appearance: none; 
+      background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e"); 
+      background-repeat: no-repeat; 
+      background-position: right 1rem center; 
+      background-size: 1.2em; 
+      padding-right: 2.75rem !important; 
+      text-overflow: ellipsis; 
+      white-space: nowrap; 
+      overflow: hidden;
+    }
+
+    body.force-desktop { min-width: 1200px !important; overflow-x: auto !important; }
+
+    body.dark-mode { background-color: #111827 !important; color: #f3f4f6 !important; }
+    body.dark-mode .bg-white { background-color: #1f2937 !important; border-color: #374151 !important; }
+    body.dark-mode .bg-gray-50 { background-color: #111827 !important; }
+    body.dark-mode .bg-gray-100 { background-color: #374151 !important; }
+    body.dark-mode .bg-gray-200 { background-color: #1f2937 !important; }
+    
+    body.dark-mode .bg-brand-50, body.dark-mode .bg-blue-50 { background-color: #1e3a8a !important; border-color: #1e40af !important; }
+    body.dark-mode .bg-emerald-50 { background-color: #064e3b !important; border-color: #065f46 !important; }
+    body.dark-mode .bg-red-50 { background-color: #7f1d1d !important; border-color: #991b1b !important; }
+    
+    body.dark-mode .text-gray-900, body.dark-mode .text-gray-800 { color: #f9fafb !important; }
+    body.dark-mode .text-gray-700, body.dark-mode .text-gray-600 { color: #d1d5db !important; }
+    body.dark-mode .text-gray-500 { color: #9ca3af !important; }
+    body.dark-mode .text-brand-800, body.dark-mode .text-brand-700, body.dark-mode .text-blue-800, body.dark-mode .text-blue-700 { color: #93c5fd !important; }
+    body.dark-mode .text-emerald-800, body.dark-mode .text-emerald-600 { color: #6ee7b7 !important; }
+    body.dark-mode .text-red-800, body.dark-mode .text-red-600 { color: #fca5a5 !important; }
+
+    body.dark-mode .border-gray-200, body.dark-mode .border-gray-300 { border-color: #4b5563 !important; }
+    body.dark-mode input:not([type="date"]):not([type="month"]), body.dark-mode select, body.dark-mode textarea { background-color: #374151 !important; color: #f3f4f6 !important; border-color: #4b5563 !important; }
+    
+    body.dark-mode select.custom-select { background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f3f4f6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e"); }
+
+    #slip-capture { background-color: #ffffff !important; color: #111827 !important; }
+    #slip-capture * { border-color: #cbd5e1 !important; }
+    #slip-capture .text-gray-900, #slip-capture .text-gray-800 { color: #111827 !important; }
+    #slip-capture .text-gray-700, #slip-capture .text-gray-600 { color: #374151 !important; }
+    #slip-capture .text-gray-500 { color: #6b7280 !important; }
+    #slip-capture .text-brand-900 { color: #1e3a8a !important; }
+    #slip-capture .text-brand-700 { color: #1d4ed8 !important; }
+    #slip-capture .text-red-600 { color: #dc2626 !important; }
+    #slip-capture .text-emerald-600 { color: #059669 !important; }
+    #slip-capture .bg-gray-50 { background-color: #f9fafb !important; }
+    #slip-capture .bg-gray-100 { background-color: #f3f4f6 !important; }
+    #slip-capture .bg-brand-50 { background-color: #eff6ff !important; }
+    #slip-capture .bg-brand-100 { background-color: #dbeafe !important; }
+    #slip-capture th { background-color: #fef08a !important; color: #1f2937 !important; }
+  </style>
+</head>
+<body class="bg-gray-100 flex flex-col h-screen overflow-hidden text-sm text-gray-800 font-sans transition-colors duration-300">
+
+  <!-- ================= LAYAR LOGIN ADMIN ================= -->
+  <div id="login-overlay" class="fixed inset-0 bg-gray-900 z-[9999] flex flex-col items-center justify-center p-4">
+      <div class="bg-white p-8 rounded-xl shadow-2xl max-w-sm w-full text-center fade-in">
+          <div class="mb-6 flex justify-center">
+             <div class="h-16 w-16 bg-brand-100 text-brand-600 rounded-full flex items-center justify-center">
+                 <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+             </div>
+          </div>
+          <h2 class="text-2xl font-bold mb-1 text-gray-800">Login Admin</h2>
+          <p class="text-gray-500 text-sm mb-6 font-medium">Masukkan sandi untuk mengakses sistem</p>
+          <input type="password" id="login-pin" class="w-full border-2 border-gray-200 rounded-lg p-3 text-center text-2xl tracking-[0.4em] font-mono focus:border-brand-500 focus:ring-4 focus:ring-brand-100 outline-none mb-6 text-gray-800" placeholder="••••••" onkeyup="if(event.keyCode===13) checkLogin()">
+          <button onclick="checkLogin()" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold py-3.5 rounded-lg transition shadow-md">BUKA SISTEM</button>
+      </div>
+  </div>
+
+  <!-- ================= TOP NAVIGATION MODERN ================= -->
+  <nav class="bg-brand-900 text-white shadow-md z-30 shrink-0">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col sm:flex-row justify-between sm:h-16 h-auto">
+        
+        <!-- Logo & Tabs -->
+        <div class="flex flex-col sm:flex-row flex-1">
+          <div class="flex items-center justify-between py-3 sm:py-0 sm:mr-8 border-b border-brand-800 sm:border-0 w-full sm:w-auto overflow-hidden">
+            
+            <div class="flex items-center gap-3 min-w-0">
+               <img src="https://drive.google.com/thumbnail?id=1Uj6RrqL1iCn01yZRm2VeeVqEXm7Yp1Uq&sz=w400" alt="Logo" class="h-10 sm:h-11 w-auto object-contain shrink-0"> 
+               <div class="flex flex-col justify-center min-w-0 py-1">
+                  <span class="font-bold text-[14px] sm:text-[17px] tracking-tight leading-none text-gray-300 drop-shadow-sm mb-1 uppercase truncate">BUMDES BINANGUN JATI UNGGUL</span>
+                  <span class="text-gray-400 text-[10px] sm:text-[11px] tracking-wider font-medium leading-none truncate">SISTEM PAYROLL GAJI BJU</span>
+               </div>
+            </div>
+            
+            <div class="flex items-center space-x-4 pl-4 border-l border-brand-800 ml-4 shrink-0">
+               <button onclick="toggleDarkMode()" class="text-brand-200 hover:text-white transition p-1" title="Mode Gelap / Terang">
+                  <svg id="icon-theme" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+               </button>
+               <button onclick="toggleViewMode()" class="text-brand-200 hover:text-white transition p-1" title="Mode Layar Lebar">
+                  <svg id="icon-view" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+               </button>
+            </div>
+          </div>
+          
+          <div class="flex overflow-x-auto space-x-1 no-scrollbar pt-2 sm:pt-0" id="nav-tabs">
+            <button onclick="switchTab('tab-karyawan')" id="nav-karyawan" class="nav-btn px-5 py-2 sm:mt-2 rounded-t-lg font-semibold transition-all text-brand-200 hover:text-white hover:bg-brand-800 flex items-center whitespace-nowrap">
+              Data Karyawan
+            </button>
+            <button onclick="switchTab('tab-input-gaji')" id="nav-input-gaji" class="nav-btn px-5 py-2 sm:mt-2 rounded-t-lg font-semibold transition-all text-brand-200 hover:text-white hover:bg-brand-800 flex items-center whitespace-nowrap">
+              Input Gaji Bulanan
+            </button>
+            <button onclick="switchTab('tab-slip')" id="nav-slip" class="nav-btn px-5 py-2 sm:mt-2 rounded-t-lg font-semibold transition-all text-brand-200 hover:text-white hover:bg-brand-800 flex items-center whitespace-nowrap">
+              Preview & Cetak Slip
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </nav>
+
+  <!-- ================= MAIN CONTENT AREA ================= -->
+  <main class="flex-1 overflow-hidden relative w-full h-full bg-gray-50 transition-colors duration-300">
+    
+    <!-- ================= 1. VIEW DATA KARYAWAN ================= -->
+    <div id="tab-karyawan" class="view-panel hidden h-full flex-col fade-in overflow-auto p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">
+      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
+        <div>
+          <h2 class="text-2xl font-bold text-gray-800 tracking-tight">Data Karyawan</h2>
+          <p class="text-gray-500 text-sm mt-1">Kelola data dasar pegawai. (Input komponen gaji dilakukan di menu Input Gaji Bulanan).</p>
+        </div>
+        <button onclick="openModal('modal-karyawan')" class="bg-brand-600 hover:bg-brand-700 text-white px-5 py-2.5 rounded-lg shadow-sm text-sm transition font-medium flex items-center w-full sm:w-auto justify-center">
+          + Tambah Pegawai
+        </button>
+      </div>
+      <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden flex flex-col">
+        <div class="overflow-x-auto flex-1">
+          <table class="min-w-full text-left text-sm">
+            <thead class="bg-gray-50 text-gray-500 uppercase tracking-wider text-xs border-b border-gray-200">
+              <tr>
+                <th class="py-4 px-6 font-semibold w-24">ID</th>
+                <th class="py-4 px-6 font-semibold w-1/2">Nama Pegawai</th>
+                <th class="py-4 px-6 font-semibold">Jabatan</th>
+                <th class="py-4 px-6 font-semibold text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tbl-karyawan" class="divide-y divide-gray-100 text-gray-700">
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= 2. VIEW INPUT GAJI ================= -->
+    <div id="tab-input-gaji" class="view-panel hidden h-full flex-col fade-in overflow-y-auto">
+      <div class="bg-white border-b border-gray-200 shadow-sm sticky top-0 z-20">
+        <div class="max-w-4xl mx-auto px-4 py-4 flex flex-col sm:flex-row justify-between items-center gap-4">
+          <div class="w-full sm:w-2/3 flex flex-col sm:flex-row gap-4">
+            <div class="flex-1 min-w-0">
+              <label class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1.5">Pilih Karyawan:</label>
+              <select id="select-input-emp" onchange="renderInputDetail(this.value)" class="custom-select w-full border border-gray-300 rounded-lg p-2.5 text-base font-semibold text-gray-800 focus:border-brand-500 focus:ring-2 focus:ring-brand-200 outline-none shadow-sm cursor-pointer bg-white">
+              </select>
+            </div>
+            <div class="w-full sm:w-48 shrink-0">
+              <label class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1.5">Periode Input:</label>
+              <input type="month" onchange="ubahPeriode(this.value)" class="input-periode-sync w-full border border-gray-300 rounded-lg p-2.5 text-base font-semibold text-gray-800 focus:border-brand-500 focus:ring-2 focus:ring-brand-200 outline-none shadow-sm cursor-pointer bg-white">
+            </div>
+          </div>
+          <div class="w-full sm:w-auto flex items-end gap-3">
+            <div class="bg-brand-50 px-4 py-2 rounded-lg border border-brand-100 shrink-0 text-center sm:text-right">
+              <div class="text-[10px] font-bold text-brand-600 uppercase tracking-wider">Est. THP Bulan <span class="lbl-periode-aktif"></span></div>
+              <div class="text-xl font-bold text-brand-800 angka" id="form-live-thp">Rp 0</div>
+            </div>
+            <button onclick="simpanTransaksiForm()" class="h-full bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-2 rounded-lg shadow-sm text-sm transition font-bold whitespace-nowrap">
+              Simpan
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-4 sm:p-6 lg:p-8 flex-1 pb-24" id="inp-form-area" style="display:none;">
+        <div class="max-w-4xl mx-auto space-y-6">
+          <div class="text-lg font-bold text-gray-800 border-b border-gray-200 pb-2 mb-2">
+            Form Transaksi: <span id="inp-active-name" class="text-brand-600">Nama</span> <span class="text-gray-400 font-normal text-sm">(<span id="inp-active-jabatan">Jabatan</span>)</span>
+          </div>
+
+          <div class="bg-white p-5 sm:p-6 rounded-xl border border-gray-200 shadow-sm">
+            <h3 class="text-brand-800 font-bold mb-4 border-b border-gray-100 pb-2 flex items-center">
+              <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+              Komponen Penerimaan Tetap
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5">
+              <div><label class="block text-xs font-semibold text-gray-600 mb-1">Gaji Pokok (Rp)</label><input type="text" id="f-gp" class="w-full border border-gray-300 rounded-lg p-2.5 focus:ring-2 focus:ring-brand-500 outline-none text-brand-700 font-bold bg-gray-50 angka-input format-uang"></div>
+              <div><label class="block text-xs font-semibold text-gray-600 mb-1">Tunjangan Operasional (Rp)</label><input type="text" id="f-ops" class="w-full border border-gray-300 rounded-lg p-2.5 focus:ring-2 focus:ring-brand-500 outline-none bg-gray-50 angka-input format-uang"></div>
+              <div><label class="block text-xs font-semibold text-gray-600 mb-1">Tunjangan Beras (Rp)</label><input type="text" id="f-beras" class="w-full border border-gray-300 rounded-lg p-2.5 focus:ring-2 focus:ring-brand-500 outline-none bg-gray-50 angka-input format-uang"></div>
+            </div>
+          </div>
+
+          <div class="bg-white p-5 sm:p-6 rounded-xl border border-gray-200 shadow-sm">
+            <h3 class="text-red-800 font-bold mb-4 border-b border-gray-100 pb-2 flex items-center">
+              <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+              Potongan Wajib
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <div><label class="block text-xs font-semibold text-gray-600 mb-1">BPJS Ketenagakerjaan (Rp)</label><input type="text" id="f-bpjs" class="w-full border border-gray-300 rounded-lg p-2.5 focus:ring-2 focus:ring-red-500 outline-none text-red-600 bg-gray-50 angka-input format-uang"></div>
+              <div><label class="block text-xs font-semibold text-gray-600 mb-1">Dana Pensiun (Rp)</label><input type="text" id="f-pensiun" class="w-full border border-gray-300 rounded-lg p-2.5 focus:ring-2 focus:ring-red-500 outline-none text-red-600 bg-gray-50 angka-input format-uang"></div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="bg-blue-50 p-5 rounded-xl border border-blue-100 shadow-sm">
+              <h3 class="text-blue-800 font-bold mb-3 border-b border-blue-200 pb-2">Kerja Lembur</h3>
+              <div class="space-y-4">
+                <div><label class="block text-[11px] font-bold text-gray-500 uppercase mb-1">Total Jam</label><input type="number" id="f-l-jam" class="w-full border border-gray-300 rounded p-2.5 text-sm outline-none focus:border-blue-500 font-bold text-blue-700"></div>
+                <div><label class="block text-[11px] font-bold text-gray-500 uppercase mb-1">Tarif / Jam (Rp)</label><input type="text" id="f-l-tarif" class="w-full border border-gray-300 rounded p-2.5 text-sm outline-none focus:border-blue-500 format-uang"></div>
+              </div>
+            </div>
+
+            <div class="bg-emerald-50 p-5 rounded-xl border border-emerald-100 shadow-sm">
+              <h3 class="text-emerald-800 font-bold mb-3 border-b border-emerald-200 pb-2">Tambahan Lain</h3>
+              <div class="space-y-4">
+                <div><label class="block text-[11px] font-bold text-gray-500 uppercase mb-1">Nominal (Rp)</label><input type="text" id="f-t-nom" class="w-full border border-gray-300 rounded p-2.5 text-sm text-emerald-600 font-bold outline-none focus:border-emerald-500 format-uang"></div>
+                <div><label class="block text-[11px] font-bold text-gray-500 uppercase mb-1">Keterangan</label><input type="text" id="f-t-ket" placeholder="Cth: Bonus Kinerja" class="w-full border border-gray-300 rounded p-2.5 text-sm outline-none focus:border-emerald-500 bg-white"></div>
+              </div>
+            </div>
+
+            <div class="bg-red-50 p-5 rounded-xl border border-red-100 shadow-sm">
+              <h3 class="text-red-800 font-bold mb-3 border-b border-red-200 pb-2">Potongan Lain</h3>
+              <div class="space-y-4">
+                <div><label class="block text-[11px] font-bold text-gray-500 uppercase mb-1">Nominal (Rp)</label><input type="text" id="f-p-nom" class="w-full border border-gray-300 rounded p-2.5 text-sm text-red-600 font-bold outline-none focus:border-red-500 format-uang"></div>
+                <div><label class="block text-[11px] font-bold text-gray-500 uppercase mb-1">Keterangan</label><input type="text" id="f-p-ket" placeholder="Cth: Kasbon" class="w-full border border-gray-300 rounded p-2.5 text-sm outline-none focus:border-red-500 bg-white"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= 3. VIEW SLIP GAJI ================= -->
+    <div id="tab-slip" class="view-panel hidden h-full flex-col fade-in overflow-y-auto">
+      <div class="bg-white border-b border-gray-200 shadow-sm shrink-0 z-20 sticky top-0">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col lg:flex-row justify-between items-center gap-4">
+          <div class="w-full lg:w-1/2 flex flex-col sm:flex-row items-center gap-4">
+             <div class="w-full sm:flex-1 flex flex-col min-w-0">
+                 <label class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1.5">Pilih Karyawan:</label>
+                 <select id="select-slip-emp" onchange="renderSlipDetail(this.value)" class="custom-select w-full border border-gray-300 rounded-lg p-2 text-sm font-bold text-gray-800 focus:border-brand-500 outline-none shadow-sm cursor-pointer bg-white">
+                 </select>
+             </div>
+             <div class="w-full sm:w-48 shrink-0 flex flex-col">
+                 <label class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1.5">Periode Slip:</label>
+                 <input type="month" onchange="ubahPeriode(this.value)" class="input-periode-sync w-full border border-gray-300 rounded-lg p-2 text-sm font-bold text-gray-800 focus:border-brand-500 outline-none shadow-sm cursor-pointer bg-white">
+             </div>
+          </div>
+          
+          <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto justify-end">
+            <button onclick="openModal('modal-pengaturan')" class="bg-gray-100 hover:bg-gray-200 text-gray-700 border border-gray-300 px-3 py-2 rounded-lg transition text-sm font-semibold flex items-center">
+              ⚙️ Setting
+            </button>
+            <button onclick="printSlip()" class="bg-blue-500 hover:bg-blue-600 text-white shadow-sm px-3 py-2 rounded-lg transition text-sm font-bold flex items-center">
+              🖨️ Cetak
+            </button>
+            <button onclick="unduhSemuaSlip()" class="bg-indigo-500 hover:bg-indigo-600 text-white shadow-sm px-3 py-2 rounded-lg transition text-sm font-bold flex items-center" title="Cetak atau Simpan PDF seluruh pegawai">
+              🗂️ Semua (PDF)
+            </button>
+            <button onclick="downloadSlip()" class="bg-white hover:bg-brand-50 text-brand-700 border border-brand-200 shadow-sm px-3 py-2 rounded-lg transition text-sm font-bold flex items-center">
+              📥 JPG
+            </button>
+            <button onclick="triggerWA()" class="bg-emerald-500 hover:bg-emerald-600 text-white shadow-md px-3 py-2 rounded-lg transition text-sm font-bold flex items-center">
+              💬 WA
+            </button>
+          </div>
+        </div>
+      </div>
+      
+      <div class="flex-1 w-full bg-gray-200 pb-24">
+        <div class="flex justify-center p-4 sm:p-8 min-w-max">
+        
+          <div id="slip-capture" style="width: 1000px; min-width: 1000px; padding: 48px;" class="bg-white font-sans relative shadow-xl rounded-xl border border-gray-200 shrink-0 mt-4">
+          
+          <div class="text-center mb-8 border-b-2 border-gray-800 pb-4">
+            <h1 class="text-2xl font-black uppercase tracking-widest text-gray-900 mb-1">SLIP GAJI</h1>
+            <h2 class="text-base font-bold uppercase tracking-wider text-gray-600">BUMDES Binangun Jati Unggul</h2>
+          </div>
+
+          <div class="mb-6 text-[15px] flex justify-between items-start">
+            <div class="flex-1">
+                <div class="flex mb-1"><div class="w-28 font-medium text-gray-600">NAMA</div><div class="w-4">:</div><div class="font-bold text-gray-900 uppercase" id="s-nama">Nama</div></div>
+                <div class="flex"><div class="w-28 font-medium text-gray-600">JABATAN</div><div class="w-4">:</div><div class="text-gray-800" id="s-jabatan">Jabatan</div></div>
+            </div>
+            <div class="flex justify-end">
+                <div class="bg-brand-50 px-4 py-2 rounded border border-brand-100 text-center" style="background-color: #eff6ff; border-color: #dbeafe; min-width: 140px;">
+                    <div class="text-xs font-bold uppercase mb-1" style="color: #6b7280; letter-spacing: 0.05em;">Periode Bulan</div>
+                    <div class="font-bold text-lg angka" id="s-bulan" style="color: #1e3a8a;">Bulan</div>
+                </div>
+            </div>
+          </div>
+
+          <table class="slip-table w-full mb-4">
+            <thead>
+              <tr>
+                <th class="w-[40%] rounded-tl-md">Keterangan</th>
+                <th class="w-[20%] text-center">Penghasilan Kotor</th>
+                <th class="w-[20%] text-center">Potongan</th>
+                <th class="w-[20%] text-center rounded-tr-md">Penghasilan Bersih</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr id="row-gp" class="hover:bg-gray-50">
+                <td class="text-gray-700">Gaji Pokok</td>
+                <td class="angka text-gray-800" id="s-gp-kotor">0</td>
+                <td></td>
+                <td class="angka text-gray-800" id="s-gp-bersih">0</td>
+              </tr>
+              <tr id="row-ops" class="hover:bg-gray-50">
+                <td class="text-gray-700">Tunj. Operasional</td>
+                <td class="angka text-gray-800" id="s-ops-kotor">0</td>
+                <td></td>
+                <td class="angka text-gray-800" id="s-ops-bersih">0</td>
+              </tr>
+              <tr id="row-bpjs" class="hover:bg-gray-50">
+                <td class="text-gray-700">BPJS Ketenagakerjaan</td>
+                <td class="angka text-gray-800" id="s-bpjs-kotor">0</td>
+                <td class="angka text-red-600" id="s-bpjs-pot">0</td>
+                <td class="text-center font-bold text-gray-400">-</td>
+              </tr>
+              <tr id="row-pensiun" class="hover:bg-gray-50">
+                <td class="text-gray-700">Dana Pensiun</td>
+                <td class="angka text-gray-800" id="s-pen-kotor">0</td>
+                <td class="angka text-red-600" id="s-pen-pot">0</td>
+                <td class="text-center font-bold text-gray-400">-</td>
+              </tr>
+              <tr id="row-beras" class="hover:bg-gray-50">
+                <td class="text-gray-700">Tunj. Beras</td>
+                <td class="angka text-gray-800" id="s-ber-kotor">0</td>
+                <td></td>
+                <td class="angka text-gray-800" id="s-ber-bersih">0</td>
+              </tr>
+              <tr id="row-lembur" class="hover:bg-gray-50">
+                <td class="text-gray-700" id="s-lembur-label">Lembur 0 jam</td>
+                <td class="angka text-gray-800" id="s-lembur-kotor">0</td>
+                <td></td>
+                <td class="angka text-gray-800" id="s-lembur-bersih">0</td>
+              </tr>
+              <tr id="row-tambahan" class="hover:bg-gray-50">
+                <td class="text-gray-700" id="label-tambahan">Tambahan Lain</td>
+                <td class="angka text-emerald-600" id="s-tam-kotor">0</td>
+                <td></td>
+                <td class="angka text-emerald-600" id="s-tam-bersih">0</td>
+              </tr>
+              <tr id="row-potongan" class="hover:bg-gray-50">
+                <td class="text-gray-700" id="label-potongan">Potongan Lain</td>
+                <td></td>
+                <td class="angka text-red-600" id="s-pot-lain">0</td>
+                <td></td>
+              </tr>
+              <tr class="font-bold bg-gray-100 border-t-2 border-gray-400">
+                <td class="text-base text-gray-900">Jumlah</td>
+                <td class="angka-bold text-base" id="s-tot-kotor">0</td>
+                <td class="angka text-base font-bold text-red-600" id="s-tot-pot">0</td>
+                <td class="angka-bold text-base" id="s-tot-bersih">0</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <table class="w-full text-[15px] border-collapse border border-gray-300 mb-8 rounded-b-md overflow-hidden">
+            <tr class="bg-brand-50">
+              <td class="p-3 border border-gray-300 w-[75%] font-bold text-brand-900 uppercase tracking-wide">Total Penerimaan Bersih (Take Home Pay)</td>
+              <td class="p-3 border border-gray-300 w-[25%] angka-bold text-xl text-brand-700 bg-brand-100" id="s-thp">0</td>
+            </tr>
+            <tr id="row-thp-beras">
+              <td class="p-2.5 border border-gray-300 font-medium text-gray-700">Total Penghasilan dalam bentuk beras</td>
+              <td class="p-2.5 border border-gray-300 angka text-gray-800" id="s-thp-beras">0</td>
+            </tr>
+            <tr class="bg-gray-50">
+              <td class="p-4 border border-gray-300 text-sm align-top" colspan="2">
+                <span class="font-bold text-gray-800 mb-1.5 inline-block uppercase tracking-wider text-xs">Catatan Tambahan:</span><br>
+                <ul class="list-disc list-inside text-gray-600 space-y-1 ml-1">
+                    <li id="s-cat-1"></li>
+                    <li id="s-cat-2"></li>
+                </ul>
+              </td>
+            </tr>
+          </table>
+
+          <div class="flex justify-end mt-6">
+            <div class="text-center w-64 text-[15px] flex flex-col items-center">
+              <div id="s-tanggal" class="mb-24 text-gray-700 font-medium">Jatirejo, 31 Maret 2026</div>
+              <div id="s-penandatangan" class="border-t-2 border-gray-800 pt-2 inline-block min-w-[160px] font-bold text-gray-900 uppercase tracking-wide">Arif Amirudin</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ================= MODALS & TOASTS ================= -->
+  <div id="modal-karyawan" class="fixed inset-0 bg-gray-900/60 z-50 flex items-center justify-center hidden backdrop-blur-sm p-4">
+    <div class="bg-white rounded-xl shadow-2xl w-full max-w-[450px] overflow-hidden max-h-full flex flex-col" id="modal-karyawan-content">
+      <div class="px-6 py-4 border-b border-gray-100 flex justify-between items-center bg-gray-50 shrink-0">
+        <h3 class="font-bold text-lg text-gray-800" id="modal-title">Tambah Pegawai</h3>
+        <button onclick="closeModal('modal-karyawan')" class="text-gray-400 hover:text-red-500">&times;</button>
+      </div>
+      <div class="p-6 space-y-4 overflow-y-auto">
+        <div><label class="block text-xs font-bold text-gray-600 mb-1 uppercase">Nama Pegawai</label><input type="text" id="inp-nama" class="w-full border-gray-300 rounded p-2 focus:border-brand-500 outline-none border"></div>
+        <div><label class="block text-xs font-bold text-gray-600 mb-1 uppercase">Jabatan</label><input type="text" id="inp-jabatan" class="w-full border-gray-300 rounded p-2 focus:border-brand-500 outline-none border"></div>
+        
+        <div class="pt-4 mt-4 border-t border-gray-200">
+            <span class="text-[11px] font-bold text-brand-700 uppercase tracking-wider bg-brand-50 border border-brand-100 px-2.5 py-1 rounded-md inline-block mb-3">Nilai Default Bulanan</span>
+            <p class="text-[10.5px] text-gray-500 mb-4 leading-relaxed font-medium">Angka di bawah otomatis terisi saat Anda membuka bulan baru. Ketik tanpa titik.</p>
+            <div class="grid grid-cols-2 gap-3">
+              <div><label class="block text-[10px] font-bold text-gray-600 mb-1 uppercase">Gaji Pokok</label><input type="text" id="inp-def-gp" class="w-full border-gray-300 rounded p-2 text-xs focus:border-brand-500 outline-none border format-uang"></div>
+              <div><label class="block text-[10px] font-bold text-gray-600 mb-1 uppercase">Tunj. Operasional</label><input type="text" id="inp-def-ops" class="w-full border-gray-300 rounded p-2 text-xs focus:border-brand-500 outline-none border format-uang"></div>
+              <div class="col-span-2"><label class="block text-[10px] font-bold text-gray-600 mb-1 uppercase">Tunj. Beras</label><input type="text" id="inp-def-beras" class="w-full border-gray-300 rounded p-2 text-xs focus:border-brand-500 outline-none border format-uang"></div>
+              <div><label class="block text-[10px] font-bold text-red-600 mb-1 uppercase">Pot. BPJS</label><input type="text" id="inp-def-bpjs" class="w-full border-gray-300 rounded p-2 text-xs focus:border-red-500 outline-none border text-red-700 font-medium format-uang"></div>
+              <div><label class="block text-[10px] font-bold text-red-600 mb-1 uppercase">Dana Pensiun</label><input type="text" id="inp-def-pensiun" class="w-full border-gray-300 rounded p-2 text-xs focus:border-red-500 outline-none border text-red-700 font-medium format-uang"></div>
+            </div>
+        </div>
+      </div>
+      <div class="px-6 py-4 border-t border-gray-100 bg-gray-50 flex justify-end space-x-2 shrink-0">
+        <button id="btn-hapus-karyawan" onclick="hapusKaryawan()" class="px-4 py-2 bg-red-100 text-red-600 rounded hover:bg-red-200 font-medium transition shadow-sm hidden mr-auto">Hapus</button>
+        <button onclick="closeModal('modal-karyawan')" class="px-4 py-2 rounded text-gray-600 hover:bg-gray-200 font-medium transition">Batal</button>
+        <button onclick="saveKaryawan()" class="px-4 py-2 bg-brand-600 text-white rounded hover:bg-brand-700 font-medium transition shadow-sm">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-pengaturan" class="fixed inset-0 bg-gray-900/60 z-50 flex items-center justify-center hidden backdrop-blur-sm p-4">
+    <div class="bg-white rounded-xl shadow-2xl w-full max-w-[500px] overflow-hidden">
+      <div class="px-6 py-4 border-b border-gray-100 flex justify-between items-center bg-gray-50">
+        <h3 class="font-bold text-lg text-gray-800">Pengaturan Cetak Slip</h3>
+        <button onclick="closeModal('modal-pengaturan')" class="text-gray-400 hover:text-red-500">&times;</button>
+      </div>
+      <div class="p-6 space-y-4">
+        <div class="flex gap-4">
+           <div class="w-1/2"><label class="block text-xs font-bold text-gray-600 mb-1 uppercase">Tempat TTD</label><input type="text" id="setting-tempat" oninput="updateSlipSettings()" value="Jatirejo" class="w-full border-gray-300 rounded p-2 focus:border-brand-500 outline-none border"></div>
+           <div class="w-1/2"><label class="block text-xs font-bold text-gray-600 mb-1 uppercase">Tgl Cetak</label><input type="date" id="setting-tanggal" onchange="updateSlipSettings()" class="w-full border-gray-300 rounded p-2 focus:border-brand-500 outline-none border"></div>
+        </div>
+        <div><label class="block text-xs font-bold text-gray-600 mb-1 uppercase">Nama Penandatangan</label><input type="text" id="setting-nama-ttd" oninput="updateSlipSettings()" value="Manajemen HRD" class="w-full border-gray-300 rounded p-2 focus:border-brand-500 outline-none border"></div>
+        <div class="pt-2 border-t border-gray-100">
+           <label class="block text-xs font-bold text-gray-600 mb-1 uppercase">Catatan Tambahan 1</label>
+           <textarea id="setting-cat-1" oninput="updateSlipSettings()" class="w-full border-gray-300 rounded p-2 focus:border-brand-500 outline-none border text-sm resize-none" rows="2">Dana Pensiun dimasukkan ke tabungan Jasa Keuangan</textarea>
+        </div>
+        <div>
+           <label class="block text-xs font-bold text-gray-600 mb-1 uppercase">Catatan Tambahan 2</label>
+           <textarea id="setting-cat-2" oninput="updateSlipSettings()" class="w-full border-gray-300 rounded p-2 focus:border-brand-500 outline-none border text-sm resize-none" rows="2">Ketentuan Pot. Izin (Take home pay / jumlah dalam 1 bulan)</textarea>
+        </div>
+      </div>
+      <div class="px-6 py-4 border-t border-gray-100 bg-gray-50 flex justify-end">
+        <button onclick="closeModal('modal-pengaturan')" class="px-5 py-2 bg-brand-600 text-white rounded-lg hover:bg-brand-700 font-bold transition shadow-sm w-full">Tutup & Terapkan</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-wa" class="fixed inset-0 bg-gray-900/60 z-50 flex items-center justify-center hidden backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-[400px] overflow-hidden text-center p-8">
+      <div class="mx-auto flex items-center justify-center h-16 w-16 rounded-full bg-emerald-100 mb-4">
+        <svg class="h-8 w-8 text-emerald-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+      </div>
+      <h3 class="text-xl font-bold text-gray-900 mb-2">Gambar Tersalin!</h3>
+      <p class="text-sm text-gray-500 mb-6">Aplikasi WhatsApp telah dibuka. Ikuti 2 langkah ini untuk mengirim slip:</p>
+      
+      <div class="bg-gray-50 rounded-lg p-4 text-left mb-6 border border-gray-100">
+        <div class="flex items-start mb-3">
+          <span class="bg-brand-100 text-brand-700 font-bold rounded-full w-6 h-6 flex items-center justify-center text-xs mr-3 flex-shrink-0 mt-0.5">1</span>
+          <span class="text-sm text-gray-700">Klik di kolom ketik pesan di WhatsApp.</span>
+        </div>
+        <div class="flex items-start">
+          <span class="bg-brand-100 text-brand-700 font-bold rounded-full w-6 h-6 flex items-center justify-center text-xs mr-3 flex-shrink-0 mt-0.5">2</span>
+          <span class="text-sm text-gray-700">Tekan tombol <kbd class="bg-white border shadow-sm px-1.5 py-0.5 rounded text-xs font-mono">Ctrl</kbd> + <kbd class="bg-white border shadow-sm px-1.5 py-0.5 rounded text-xs font-mono">V</kbd> di keyboard (Paste).</span>
+        </div>
+      </div>
+      <button onclick="closeModal('modal-wa')" class="w-full inline-flex justify-center rounded-lg border border-transparent shadow-sm px-4 py-2.5 bg-emerald-600 text-base font-medium text-white hover:bg-emerald-700 focus:outline-none sm:text-sm">
+        Saya Mengerti
+      </button>
+    </div>
+  </div>
+
+  <div id="toast" class="fixed bottom-6 right-6 bg-gray-900 text-white px-6 py-4 rounded-xl shadow-xl transition-all duration-300 transform translate-y-20 opacity-0 z-50 flex items-center font-medium z-[100]">
+    <span id="toast-msg">Pesan...</span>
+  </div>
+
+  <!-- ================= SCRIPTS ================= -->
+  <script>
+    // =========================================================================
+    // ⚠️ WAJIB GANTI URL DI BAWAH INI DENGAN URL WEB APP GOOGLE SCRIPT ANDA
+    // =========================================================================
+    var API_URL = "https://script.google.com/macros/s/AKfycbypv5aTNisBKgCHbaLGHZQ2qI2fANA99SaHS6LMZPh077q8cImUy7Fd9knduSE5JUj6lw/exec";
+
+    var DB = {
+      bulanAktifStr: "", 
+      activePeriodKey: "", 
+      karyawan: [],
+      transaksi: {}
+    };
+    
+    var selectedInputEmpId = null;
+    var selectedSlipEmpId = null;
+    var editModeId = null;
+    
+    var isDesktopView = false;
+    var isDarkMode = false;
+
+    function toggleDarkMode() {
+        isDarkMode = !isDarkMode;
+        if(isDarkMode) {
+            document.body.classList.add('dark-mode');
+            document.getElementById('icon-theme').innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>';
+            showToast('Mode Gelap diaktifkan', 'success');
+        } else {
+            document.body.classList.remove('dark-mode');
+            document.getElementById('icon-theme').innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>';
+            showToast('Mode Terang diaktifkan', 'success');
+        }
+    }
+
+    function toggleViewMode() {
+        isDesktopView = !isDesktopView;
+        if(isDesktopView) {
+            document.body.classList.add('force-desktop');
+            document.getElementById('icon-view').innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"></path>';
+            showToast('Mode Desktop Paksa aktif', 'success');
+        } else {
+            document.body.classList.remove('force-desktop');
+            document.getElementById('icon-view').innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>';
+            showToast('Mode Layar Otomatis aktif', 'success');
+        }
+    }
+
+    function setupUangFormatters() {
+        var inputs = document.querySelectorAll('.format-uang');
+        for(var i=0; i<inputs.length; i++) {
+            inputs[i].addEventListener('input', function(e) {
+                var raw = e.target.value.replace(/[^0-9]/g, '');
+                if (raw === '') { e.target.value = ''; return; }
+                e.target.value = parseInt(raw, 10).toLocaleString('id-ID');
+            });
+        }
+    }
+
+    function parseUang(str) {
+        if(!str) return 0;
+        var raw = str.toString().replace(/[^0-9]/g, '');
+        return parseInt(raw, 10) || 0;
+    }
+
+    function fmt(num) {
+      if (!num || isNaN(num) || num === 0) return '-';
+      return Number(num).toLocaleString('id-ID'); 
+    }
+
+    function getTrx(empId) {
+      var key = DB.activePeriodKey + "_" + empId;
+      if(!DB.transaksi[key]) {
+        var emp = null;
+        for(var i=0; i<DB.karyawan.length; i++) {
+           if(DB.karyawan[i].id == empId) { emp = DB.karyawan[i]; break; }
+        }
+        if(!emp) emp = {};
+        
+        DB.transaksi[key] = { 
+            gp: emp.defGp || 0, ops: emp.defOps || 0, bpjs: emp.defBpjs || 0, pensiun: emp.defPensiun || 0, 
+            beras: emp.defBeras || 0, lemburJam: 0, lemburTarif: 0, tambahanLain: 0, ketTambahan: "", potonganLain: 0, ketPotongan: "" 
+        };
+      }
+      return DB.transaksi[key];
+    }
+
+    function getCalc(trx) {
+      var lemburTot = (trx.lemburJam || 0) * (trx.lemburTarif || 0);
+      var kotor = (trx.gp || 0) + (trx.ops || 0) + (trx.bpjs || 0) + (trx.pensiun || 0) + (trx.beras || 0) + lemburTot + (trx.tambahanLain || 0);
+      var potongan = (trx.bpjs || 0) + (trx.pensiun || 0) + (trx.potonganLain || 0);
+      var bersih = kotor - potongan;
+      var thp = bersih - (trx.beras || 0);
+      return { lemburTot: lemburTot, kotor: kotor, potongan: potongan, bersih: bersih, thp: thp };
+    }
+
+    function checkAuth() {
+        try {
+            if(localStorage.getItem('bumdes_auth') === 'true') {
+                document.getElementById('login-overlay').classList.add('hidden');
+                mulaiAplikasi();
+            }
+        } catch(e) {
+            console.warn("localStorage diblokir, melewati auto-login.");
+        }
+    }
+
+    function checkLogin() {
+        var pin = document.getElementById('login-pin').value;
+        if(pin === "070600") {
+            try { localStorage.setItem('bumdes_auth', 'true'); } catch(e) {}
+            document.getElementById('login-overlay').classList.add('hidden');
+            showToast("Login Berhasil!", "success");
+            mulaiAplikasi();
+        } else {
+            showToast("PIN Salah!", "error");
+        }
+    }
+
+    // --- KONEKSI SPREADSHEET VIA API ---
+    function mulaiAplikasi() {
+      var today = new Date();
+      var monthStr = (today.getMonth() + 1).toString().padStart(2, '0');
+      var yearStr = today.getFullYear().toString();
+      var dayStr = today.getDate().toString().padStart(2, '0');
+      var defaultPeriod = yearStr + "-" + monthStr;
+      
+      switchTab('tab-slip'); 
+      
+      document.querySelectorAll('.input-periode-sync').forEach(el => el.value = defaultPeriod);
+      var settingTgl = document.getElementById('setting-tanggal');
+      if (settingTgl) settingTgl.value = yearStr + "-" + monthStr + "-" + dayStr;
+      
+      setupUangFormatters();
+      ubahPeriode(defaultPeriod);
+      
+      if (API_URL && API_URL.startsWith("http")) {
+          showToast("Menarik data dari Spreadsheet...", "success");
+          fetch(API_URL)
+            .then(res => res.json())
+            .then(serverData => {
+                DB.karyawan = serverData.karyawan || [];
+                DB.transaksi = serverData.transaksi || {};
+                
+                var tabInputGaji = document.getElementById('tab-input-gaji');
+                var tabSlip = document.getElementById('tab-slip');
+                var tabKaryawan = document.getElementById('tab-karyawan');
+                
+                if(tabInputGaji && !tabInputGaji.classList.contains('hidden')) renderInputDropdown();
+                if(tabSlip && !tabSlip.classList.contains('hidden')) renderSlipDropdown();
+                if(tabKaryawan && !tabKaryawan.classList.contains('hidden')) renderTabelKaryawan();
+                
+                showToast("Data berhasil dimuat!", "success");
+            })
+            .catch(err => {
+                showToast("Kendala koneksi ke Spreadsheet.", "error");
+            });
+      } else {
+          showToast("Belum terhubung ke Spreadsheet (Penyimpanan Lokal)", "error");
+      }
+    }
+
+    function ubahPeriode(val) {
+      if(!val) return;
+      DB.activePeriodKey = val;
+      
+      document.querySelectorAll('.input-periode-sync').forEach(el => { if(el.value !== val) el.value = val; });
+      
+      try {
+         var parts = val.split('-');
+         if (parts.length >= 2) {
+             var yearNum = parseInt(parts[0], 10);
+             var monthIndex = parseInt(parts[1], 10) - 1;
+             var months = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+             
+             DB.bulanAktifStr = months[monthIndex].substring(0,3) + "-" + yearNum.toString().substring(2,4);
+             document.querySelectorAll('.lbl-periode-aktif').forEach(el => el.innerText = months[monthIndex] + " " + yearNum);
+         }
+      } catch(e) {}
+
+      var tabInputGaji = document.getElementById('tab-input-gaji');
+      var tabSlip = document.getElementById('tab-slip');
+      if (tabInputGaji && !tabInputGaji.classList.contains('hidden')) renderInputDropdown();
+      if (tabSlip && !tabSlip.classList.contains('hidden')) renderSlipDropdown();
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.view-panel').forEach(el => el.classList.add('hidden'));
+      document.querySelectorAll('.nav-btn').forEach(el => {
+        el.classList.remove('bg-gray-100', 'text-brand-900', 'shadow-sm');
+        el.classList.add('text-brand-200');
+      });
+      
+      var targetTab = document.getElementById(tabId);
+      if(targetTab) targetTab.classList.remove('hidden');
+      
+      var activeBtn = document.getElementById(tabId.replace('tab-', 'nav-'));
+      if(activeBtn) {
+        activeBtn.classList.remove('text-brand-200');
+        activeBtn.classList.add('bg-gray-100', 'text-brand-900'); 
+      }
+      
+      if(tabId === 'tab-karyawan') renderTabelKaryawan();
+      else if(tabId === 'tab-input-gaji') renderInputDropdown();
+      else if(tabId === 'tab-slip') renderSlipDropdown();
+    }
+
+    function openModal(id) { 
+        if(id === 'modal-karyawan') {
+            document.getElementById('modal-title').innerText = "Tambah Pegawai";
+            document.getElementById('inp-nama').value = '';
+            document.getElementById('inp-jabatan').value = '';
+            document.getElementById('inp-def-gp').value = '0';
+            document.getElementById('inp-def-ops').value = '0';
+            document.getElementById('inp-def-beras').value = '100.000'; 
+            document.getElementById('inp-def-bpjs').value = '50.000'; 
+            document.getElementById('inp-def-pensiun').value = '50.000'; 
+            document.getElementById('btn-hapus-karyawan').classList.add('hidden');
+            editModeId = null;
+        }
+        var modalEl = document.getElementById(id);
+        if(modalEl) modalEl.classList.remove('hidden'); 
+    }
+    
+    function closeModal(id) { 
+       var modalEl = document.getElementById(id);
+       if(modalEl) modalEl.classList.add('hidden'); 
+    }
+
+    function renderTabelKaryawan() {
+      var tbody = document.getElementById('tbl-karyawan');
+      if(!tbody) return;
+      tbody.innerHTML = '';
+      
+      for(var i=0; i<DB.karyawan.length; i++) {
+        var emp = DB.karyawan[i];
+        var tr = document.createElement('tr');
+        tr.className = "hover:bg-brand-50 transition-colors";
+        tr.innerHTML = 
+          "<td class='py-3 px-6 text-gray-500 font-mono'>#" + emp.id + "</td>" +
+          "<td class='py-3 px-6 font-bold text-gray-800'>" + emp.nama + "</td>" +
+          "<td class='py-3 px-6 text-gray-600'>" + emp.jabatan + "</td>" +
+          "<td class='py-3 px-6 text-right'><button onclick='editKaryawan(" + emp.id + ")' class='text-brand-600 hover:text-brand-800 font-medium text-xs bg-brand-50 hover:bg-brand-100 px-3 py-1.5 rounded transition'>Edit</button></td>";
+        tbody.appendChild(tr);
+      }
+    }
+
+    function editKaryawan(id) {
+        var emp = DB.karyawan.find(k => k.id === id);
+        if(!emp) return;
+        
+        document.getElementById('modal-title').innerText = "Edit Pegawai";
+        document.getElementById('inp-nama').value = emp.nama;
+        document.getElementById('inp-jabatan').value = emp.jabatan;
+        
+        document.getElementById('inp-def-gp').value = fmt(emp.defGp || 0);
+        document.getElementById('inp-def-ops').value = fmt(emp.defOps || 0);
+        document.getElementById('inp-def-beras').value = fmt(emp.defBeras || 0);
+        document.getElementById('inp-def-bpjs').value = fmt(emp.defBpjs || 0);
+        document.getElementById('inp-def-pensiun').value = fmt(emp.defPensiun || 0);
+        
+        document.getElementById('btn-hapus-karyawan').classList.remove('hidden');
+        editModeId = id;
+        document.getElementById('modal-karyawan').classList.remove('hidden');
+    }
+
+    // --- FUNGSI SAVE/DELETE VIA FETCH (API VERIFIKASI) ---
+    function hapusKaryawan() {
+        if(!editModeId) return;
+        if(confirm("Apakah Anda yakin ingin menghapus data pegawai ini?")) {
+            DB.karyawan = DB.karyawan.filter(k => k.id !== editModeId);
+            closeModal('modal-karyawan');
+            renderTabelKaryawan();
+            
+            showToast('Menghapus data pegawai...', 'success');
+            if (API_URL && API_URL.startsWith("http")) {
+                var formData = new URLSearchParams();
+                formData.append("action", "saveKaryawan");
+                formData.append("data", JSON.stringify(DB.karyawan));
+
+                fetch(API_URL, { method: 'POST', body: formData })
+                  .then(res => showToast('Data pegawai berhasil dihapus di server!', 'success'));
+            }
+        }
+    }
+
+    function saveKaryawan() {
+      var nama = document.getElementById('inp-nama').value;
+      if(!nama) { showToast('Nama wajib diisi!', 'error'); return; }
+      
+      var defGp = parseUang(document.getElementById('inp-def-gp').value);
+      var defOps = parseUang(document.getElementById('inp-def-ops').value);
+      var defBeras = parseUang(document.getElementById('inp-def-beras').value);
+      var defBpjs = parseUang(document.getElementById('inp-def-bpjs').value);
+      var defPensiun = parseUang(document.getElementById('inp-def-pensiun').value);
+      
+      if(editModeId) {
+          var empIndex = DB.karyawan.findIndex(k => k.id === editModeId);
+          if (empIndex > -1) {
+              DB.karyawan[empIndex] = { ...DB.karyawan[empIndex], nama, jabatan: document.getElementById('inp-jabatan').value || '-', defGp, defOps, defBeras, defBpjs, defPensiun };
+          }
+      } else {
+          var maxId = DB.karyawan.reduce((max, k) => k.id > max ? k.id : max, 0);
+          DB.karyawan.push({ id: maxId + 1, nama, jabatan: document.getElementById('inp-jabatan').value || '-', defGp, defOps, defBeras, defBpjs, defPensiun });
+      }
+      
+      closeModal('modal-karyawan');
+      renderTabelKaryawan();
+
+      showToast('Menyimpan master data...', 'success');
+      if (API_URL && API_URL.startsWith("http")) {
+          var formData = new URLSearchParams();
+          formData.append("action", "saveKaryawan");
+          formData.append("data", JSON.stringify(DB.karyawan));
+
+          fetch(API_URL, { method: 'POST', body: formData })
+            .then(res => showToast('Master Karyawan berhasil disimpan di server!', 'success'));
+      }
+    }
+
+    function renderInputDropdown() {
+      var selectEl = document.getElementById('select-input-emp');
+      if(!selectEl) return;
+      selectEl.innerHTML = '';
+      
+      var foundSelected = false;
+      
+      for(var i=0; i<DB.karyawan.length; i++) {
+        var emp = DB.karyawan[i];
+        var thpNum = getCalc(getTrx(emp.id)).thp;
+        var opt = document.createElement('option');
+        opt.value = emp.id;
+        opt.innerText = emp.nama + " — (THP: Rp " + (thpNum === 0 ? '0' : Number(thpNum).toLocaleString('id-ID')) + ")";
+        selectEl.appendChild(opt);
+        if(selectedInputEmpId !== null && emp.id == selectedInputEmpId) foundSelected = true;
+      }
+
+      if(DB.karyawan.length > 0) {
+        if(!selectedInputEmpId || !foundSelected) selectedInputEmpId = DB.karyawan[0].id;
+        selectEl.value = selectedInputEmpId;
+        renderInputDetail(selectedInputEmpId);
+      }
+    }
+
+    function renderInputDetail(empId) {
+      empId = parseInt(empId);
+      selectedInputEmpId = empId;
+      var emp = DB.karyawan.find(k => k.id === empId);
+      if(!emp) return;
+      
+      var trx = getTrx(empId);
+
+      document.getElementById('inp-form-area').style.display = 'block';
+      document.getElementById('inp-active-name').innerText = emp.nama;
+      document.getElementById('inp-active-jabatan').innerText = emp.jabatan;
+
+      var keys = ['gp', 'ops', 'bpjs', 'pensiun', 'beras', 'lemburJam', 'lemburTarif', 'tambahanLain', 'potonganLain'];
+      for(var j=0; j<keys.length; j++) {
+        var key = keys[j];
+        var fieldId = 'f-' + (key === 'lemburJam' ? 'l-jam' : key === 'lemburTarif' ? 'l-tarif' : key === 'tambahanLain' ? 't-nom' : key === 'potonganLain' ? 'p-nom' : key);
+        var el = document.getElementById(fieldId);
+        if(el) {
+            if(key === 'lemburJam') el.value = trx[key]; 
+            else el.value = fmt(trx[key]) === '-' ? '' : fmt(trx[key]);
+        }
+      }
+      
+      document.getElementById('f-t-ket').value = trx.ketTambahan;
+      document.getElementById('f-p-ket').value = trx.ketPotongan;
+
+      function bindUang(elId, field) {
+        var el = document.getElementById(elId);
+        if(!el) return;
+        el.oninput = function(e) { 
+            var raw = e.target.value.replace(/[^0-9]/g, '');
+            trx[field] = parseInt(raw, 10) || 0; 
+            e.target.value = raw ? parseInt(raw, 10).toLocaleString('id-ID') : '';
+            updateLiveTHP(empId); 
+            var selectEl = document.getElementById('select-input-emp');
+            var thpNum = getCalc(trx).thp;
+            if(selectEl && selectEl.options[selectEl.selectedIndex]) {
+                selectEl.options[selectEl.selectedIndex].text = emp.nama + " — (THP: Rp " + (thpNum === 0 ? '0' : Number(thpNum).toLocaleString('id-ID')) + ")";
+            }
+        };
+      }
+      
+      function bindNum(elId, field) { document.getElementById(elId).oninput = function(e) { trx[field] = Number(e.target.value) || 0; updateLiveTHP(empId); }; }
+      function bindStr(elId, field) { document.getElementById(elId).oninput = function(e) { trx[field] = e.target.value || ""; }; }
+
+      bindUang('f-gp', 'gp'); bindUang('f-ops', 'ops'); bindUang('f-bpjs', 'bpjs'); bindUang('f-pensiun', 'pensiun'); bindUang('f-beras', 'beras');
+      bindNum('f-l-jam', 'lemburJam'); bindUang('f-l-tarif', 'lemburTarif');
+      bindUang('f-t-nom', 'tambahanLain'); bindStr('f-t-ket', 'ketTambahan');
+      bindUang('f-p-nom', 'potonganLain'); bindStr('f-p-ket', 'ketPotongan');
+
+      updateLiveTHP(empId);
+    }
+
+    function updateLiveTHP(empId) {
+      document.getElementById('form-live-thp').innerText = "Rp " + fmt(getCalc(getTrx(empId)).thp);
+    }
+
+    // --- FUNGSI SAVE TRANSAKSI FETCH API ---
+    function simpanTransaksiForm() {
+       showToast("Mengunggah data ke Spreadsheet...", "success");
+       if (API_URL && API_URL.startsWith("http")) {
+            var formData = new URLSearchParams();
+            formData.append("action", "saveTransaksi");
+            formData.append("data", JSON.stringify(DB.transaksi));
+
+            fetch(API_URL, { method: 'POST', body: formData })
+              .then(res => showToast("Data Gaji berhasil disimpan di server!", "success"))
+              .catch(err => showToast("Gagal menyimpan data ke Spreadsheet!", "error"));
+       } else {
+          showToast("Data tersimpan di penyimpanan lokal", "success");
+       }
+    }
+
+    function updateSlipSettings() {
+      var tempat = document.getElementById('setting-tempat').value || '...';
+      var tglStr = document.getElementById('setting-tanggal').value || '';
+      var namaTtd = document.getElementById('setting-nama-ttd').value || '...';
+      
+      var formattedDate = '...';
+      if(tglStr) {
+        try {
+            var p = tglStr.split('-');
+            if(p.length === 3) {
+                var yy = parseInt(p[0], 10);
+                var mm = parseInt(p[1], 10) - 1;
+                var dd = parseInt(p[2], 10);
+                var months = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+                formattedDate = dd + " " + months[mm] + " " + yy;
+            }
+        } catch(e) {}
+      }
+
+      document.getElementById('s-tanggal').innerText = tempat + ", " + formattedDate;
+      document.getElementById('s-penandatangan').innerText = namaTtd;
+      
+      var cat1 = document.getElementById('setting-cat-1').value || '';
+      var cat2 = document.getElementById('setting-cat-2').value || '';
+      
+      document.getElementById('s-cat-1').innerText = cat1; document.getElementById('s-cat-1').style.display = cat1 ? 'list-item' : 'none';
+      document.getElementById('s-cat-2').innerText = cat2; document.getElementById('s-cat-2').style.display = cat2 ? 'list-item' : 'none';
+    }
+
+    function renderSlipDropdown() {
+      var selectEl = document.getElementById('select-slip-emp');
+      if(!selectEl) return;
+      selectEl.innerHTML = '';
+      
+      var foundSelected = false;
+      
+      for(var i=0; i<DB.karyawan.length; i++) {
+        var emp = DB.karyawan[i];
+        var isDataKosong = (getCalc(getTrx(emp.id)).thp === 0);
+        
+        var opt = document.createElement('option');
+        opt.value = emp.id;
+        opt.innerText = emp.nama + (isDataKosong ? ' (Belum Input)' : '');
+        selectEl.appendChild(opt);
+        if(selectedSlipEmpId !== null && emp.id == selectedSlipEmpId) foundSelected = true;
+      }
+
+      if(DB.karyawan.length > 0) {
+        if(!selectedSlipEmpId || !foundSelected) selectedSlipEmpId = DB.karyawan[0].id;
+        selectEl.value = selectedSlipEmpId;
+        renderSlipDetail(selectedSlipEmpId);
+      }
+    }
+
+    function renderSlipDetail(empId) {
+      empId = parseInt(empId);
+      selectedSlipEmpId = empId;
+      var emp = DB.karyawan.find(k => k.id === empId);
+      if(!emp) return;
+      
+      var trx = getTrx(empId);
+      var calc = getCalc(trx);
+
+      updateSlipSettings();
+
+      var setTxt = function(id, text) { document.getElementById(id).innerText = text; };
+
+      setTxt('s-nama', emp.nama);
+      setTxt('s-jabatan', emp.jabatan);
+      setTxt('s-bulan', DB.bulanAktifStr); 
+
+      setTxt('s-gp-kotor', fmt(trx.gp)); setTxt('s-gp-bersih', fmt(trx.gp));
+      setTxt('s-ops-kotor', fmt(trx.ops)); setTxt('s-ops-bersih', fmt(trx.ops));
+      setTxt('s-bpjs-kotor', fmt(trx.bpjs)); setTxt('s-bpjs-pot', fmt(trx.bpjs));
+      setTxt('s-pen-kotor', fmt(trx.pensiun)); setTxt('s-pen-pot', fmt(trx.pensiun));
+      setTxt('s-ber-kotor', fmt(trx.beras)); setTxt('s-ber-bersih', fmt(trx.beras));
+      setTxt('s-lembur-label', "Lembur " + (trx.lemburJam || 0) + " jam");
+      setTxt('s-lembur-kotor', fmt(calc.lemburTot)); setTxt('s-lembur-bersih', fmt(calc.lemburTot));
+      setTxt('label-tambahan', trx.ketTambahan ? "Tambahan Lain (" + trx.ketTambahan + ")" : "Tambahan Lain");
+      setTxt('s-tam-kotor', fmt(trx.tambahanLain)); setTxt('s-tam-bersih', fmt(trx.tambahanLain));
+      setTxt('label-potongan', trx.ketPotongan ? "Potongan Lain (" + trx.ketPotongan + ")" : "Potongan Lain");
+      setTxt('s-pot-lain', fmt(trx.potonganLain));
+
+      setTxt('s-tot-kotor', fmt(calc.kotor));
+      setTxt('s-tot-pot', fmt(calc.potongan));
+      setTxt('s-tot-bersih', fmt(calc.bersih));
+      setTxt('s-thp', fmt(calc.thp));
+      setTxt('s-thp-beras', fmt(trx.beras));
+
+      function toggleRow(id, val) { document.getElementById(id).style.display = (val > 0) ? 'table-row' : 'none'; }
+      
+      toggleRow('row-gp', trx.gp); toggleRow('row-ops', trx.ops); toggleRow('row-bpjs', trx.bpjs); toggleRow('row-pensiun', trx.pensiun);
+      toggleRow('row-beras', trx.beras); toggleRow('row-lembur', trx.lemburJam); toggleRow('row-tambahan', trx.tambahanLain);
+      toggleRow('row-potongan', trx.potonganLain); toggleRow('row-thp-beras', trx.beras);
+    }
+
+    function downloadSlip() {
+      if(!selectedSlipEmpId) return;
+      var emp = DB.karyawan.find(k => k.id === selectedSlipEmpId);
+      if(!emp) return;
+      
+      var captureEl = document.getElementById('slip-capture');
+      captureEl.classList.remove('shadow-xl', 'rounded-xl');
+      showToast("Sedang menyiapkan file JPG...", "success");
+      
+      html2canvas(captureEl, { scale: 2, backgroundColor: '#ffffff', useCORS: true }).then(function(canvas) {
+        var link = document.createElement('a');
+        link.download = "Slip_Gaji_" + emp.nama.replace(/\s+/g, '_') + "_" + DB.bulanAktifStr.replace(/\s+/g, '_') + ".jpg";
+        link.href = canvas.toDataURL('image/jpeg', 0.95);
+        link.click();
+        captureEl.classList.add('shadow-xl', 'rounded-xl');
+      });
+    }
+
+    function triggerWA() {
+      if(!selectedSlipEmpId) return;
+      var emp = DB.karyawan.find(k => k.id === selectedSlipEmpId);
+      if(!emp) return;
+      
+      var trx = getTrx(selectedSlipEmpId);
+      var calc = getCalc(trx);
+      
+      var captureEl = document.getElementById('slip-capture');
+      captureEl.classList.remove('shadow-xl', 'rounded-xl');
+      showToast("Sedang memproses file...", "success");
+      
+      html2canvas(captureEl, { scale: 2, backgroundColor: '#ffffff', useCORS: true }).then(function(canvas) {
+        captureEl.classList.add('shadow-xl', 'rounded-xl');
+        canvas.toBlob(function(blob) {
+          var msg = "Halo *" + emp.nama + "*,\nBerikut adalah informasi Gaji Anda untuk periode *" + DB.bulanAktifStr + "*:\n\n*Gaji Pokok:* Rp " + fmt(trx.gp) + "\n";
+          if (trx.lemburJam > 0) msg += "*Lembur:* Rp " + fmt(calc.lemburTot) + "\n";
+          if (trx.tambahanLain > 0) msg += "*Tambahan:* Rp " + fmt(trx.tambahanLain) + "\n";
+          if (trx.potonganLain > 0) msg += "*Potongan:* Rp " + fmt(trx.potonganLain) + "\n";
+          msg += "\n*Take Home Pay (THP):* Rp " + fmt(calc.thp) + "\n\n*(Silakan lihat file gambar terlampir)*";
+
+          try {
+             var file = new File([blob], "Slip_Gaji.jpg", { type: 'image/jpeg' });
+             if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                navigator.share({ files: [file], title: "Slip Gaji", text: msg }).catch(() => fallbackClipboardWA(blob, msg, emp));
+             } else { fallbackClipboardWA(blob, msg, emp); }
+          } catch(e) { fallbackClipboardWA(blob, msg, emp); }
+        }, 'image/jpeg', 0.95);
+      });
+    }
+
+    function fallbackClipboardWA(blob, msg, emp) {
+      var phoneInput = prompt("Browser ini tidak mendukung bagikan file langsung.\nKita akan menggunakan metode Salin-Tempel.\n\nMasukkan Nomor WhatsApp Tujuan (cth: 0812345...):");
+      if(!phoneInput) return;
+      
+      var phone = phoneInput.replace(/\D/g,'');
+      if (phone.substring(0,1) === '0') phone = '62' + phone.substring(1);
+      if (phone.length < 9) { showToast("Nomor tidak valid!", "error"); return; }
+
+      try {
+        var item = new ClipboardItem({ 'image/png': blob });
+        navigator.clipboard.write([item]).then(function() {
+          document.getElementById('modal-wa').classList.remove('hidden');
+          window.open("https://wa.me/" + phone + "?text=" + encodeURIComponent(msg + "\n\n*(Silakan Tempel/Paste gambar slip gaji Anda di obrolan ini)*"), '_blank');
+        }).catch(() => downloadSlip());
+      } catch (e) { downloadSlip(); }
+    }
+
+    function showToast(message, type) {
+      type = type || 'success';
+      var toast = document.getElementById('toast');
+      var toastMsg = document.getElementById('toast-msg');
+      if(toast && toastMsg) {
+          toastMsg.innerText = message;
+          toast.className = "fixed bottom-6 right-6 text-white px-6 py-4 rounded-xl shadow-xl transition-all duration-300 z-50 flex items-center font-medium z-[100] " + (type === 'success' ? 'bg-emerald-600' : 'bg-red-600');
+          toast.classList.remove('translate-y-20', 'opacity-0');
+          setTimeout(function() { toast.classList.add('translate-y-20', 'opacity-0'); }, 3000);
+      }
+    }
+
+    async function printSlip() {
+      if(!selectedSlipEmpId) return;
+      var captureEl = document.getElementById('slip-capture');
+      captureEl.classList.remove('shadow-xl', 'rounded-xl');
+      showToast("Menyiapkan dokumen cetak...", "success");
+      
+      try {
+          var canvas = await html2canvas(captureEl, { scale: 2, backgroundColor: '#ffffff', useCORS: true });
+          captureEl.classList.add('shadow-xl', 'rounded-xl');
+          
+          var imgData = canvas.toDataURL('image/jpeg', 1.0);
+          var printWindow = window.open('', '_blank');
+          
+          if(printWindow) {
+              printWindow.document.write('<html><head><title>Cetak Slip Gaji</title><style>@media print { @page { margin: 0; } body { margin: 0; display: flex; justify-content: center; } img { max-width: 100%; max-height: 100vh; object-fit: contain; } }</style></head><body style="margin:0; display:flex; justify-content:center; background:#fff;"><img src="' + imgData + '" onload="setTimeout(function(){window.print(); window.close();}, 300);"></body></html>');
+              printWindow.document.close();
+          } else { showToast("Popup diblokir.", "error"); }
+      } catch(e) { showToast("Terjadi kesalahan saat memproses cetak.", "error"); captureEl.classList.add('shadow-xl', 'rounded-xl'); }
+    }
+
+    async function unduhSemuaSlip() {
+        if(DB.karyawan.length === 0) { showToast("Tidak ada data karyawan", "error"); return; }
+        showToast("Memproses semua slip, mohon tunggu beberapa saat...", "success");
+        
+        var originalId = selectedSlipEmpId;
+        var captureEl = document.getElementById('slip-capture');
+        captureEl.classList.remove('shadow-xl', 'rounded-xl');
+        var allImages = [];
+        
+        for(var i=0; i<DB.karyawan.length; i++) {
+            renderSlipDetail(DB.karyawan[i].id);
+            await new Promise(resolve => setTimeout(resolve, 150));
+            var canvas = await html2canvas(captureEl, { scale: 2, backgroundColor: '#ffffff', useCORS: true });
+            allImages.push(canvas.toDataURL('image/jpeg', 1.0));
+        }
+        
+        if(originalId) renderSlipDetail(originalId);
+        captureEl.classList.add('shadow-xl', 'rounded-xl');
+        
+        var printWindow = window.open('', '_blank');
+        if(printWindow) {
+            printWindow.document.write('<html><head><title>Semua Slip Gaji</title><style>@media print { @page { margin: 0; } body { margin: 0; background: #fff; } img { width: 100%; max-width: 1000px; margin: 0 auto; display: block; page-break-after: always; break-after: page; } img:last-child { page-break-after: auto; break-after: auto; } } body { background: #525659; margin: 0; padding: 20px; } img { width: 100%; max-width: 1000px; margin: 0 auto 20px auto; display: block; box-shadow: 0 4px 6px rgba(0,0,0,0.3); background: #fff; }</style></head><body><script>window.loadedCount = 0; function checkLoad(){ if(++window.loadedCount === ' + allImages.length + ') { setTimeout(function(){window.print();}, 500); } }<\/script>');
+            for(var j=0; j<allImages.length; j++) { printWindow.document.write('<img src="' + allImages[j] + '" onload="checkLoad()">'); }
+            printWindow.document.write('</body></html>');
+            printWindow.document.close();
+            showToast("Buka dialog Cetak / Simpan PDF...", "success");
+        } else { showToast("Popup diblokir.", "error"); }
+    }
+
+    try { checkAuth(); } catch(err) {}
+  </script>
+</body>
+</html>
